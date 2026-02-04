@@ -100,7 +100,7 @@ if (auditForm) {
             saveData();
 
             // Sync to Cloud
-            const gSheetUrl = localStorage.getItem('skoolee_gscript_url');
+            const gSheetUrl = "https://script.google.com/macros/s/AKfycbyBuH6j6F_FwU6dgyhnqFrc1AbNaAD1CbJ14lGYeHvwM_FtTPxLKF-D_FP8MrP8OaWmyw/exec";
             if (gSheetUrl) {
                 const submitBtn = auditForm.querySelector('button[type="submit"]');
                 const originalText = submitBtn ? submitBtn.innerText : "Submit";
