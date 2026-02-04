@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skoolee | Premium Teacher Audit</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Skoolee Audit Tool</h1>
+            <p class="subtitle">Teacher Observation & Performance Scoring</p>
+        </header>
+
+        <!-- Navigation Tabs (Simple) -->
+        <div style="display: flex; justify-content: center; gap: 1rem; margin-bottom: 2rem;">
+            <button id="tab-audit" class="btn btn-primary" onclick="switchTab('audit')">New Audit</button>
+            <button id="tab-dashboard" class="btn btn-secondary" onclick="switchTab('dashboard')">Dashboard</button>
+        </div>
+
+        <!-- Audit Form Section -->
+        <section id="audit-section">
+            <div class="glass-card">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>School Name</label>
+                        <input type="text" id="schoolName" placeholder="e.g. Springfield High">
+                    </div>
+                    <div class="form-group">
+                        <label>School Code</label>
+                        <input type="text" id="schoolCode" placeholder="e.g. SCH-001">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>School Address</label>
+                    <input type="text" id="schoolAddress" placeholder="e.g. 123 Education Lane">
+                </div>
+                <hr style="border-color:var(--border); margin: 1.5rem 0;">
+                <div class="form-group">
+                    <label>Teacher Name</label>
+                    <input type="text" id="teacherName" placeholder="e.g. Sarah Jenkins">
+                </div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <input type="text" id="subject" placeholder="e.g. Mathematics">
+                    </div>
+                    <div class="form-group">
+                        <label>Grade</label>
+                        <input type="text" id="grade" placeholder="e.g. 5">
+                    </div>
+                    <div class="form-group">
+                        <label>Section</label>
+                        <input type="text" id="section" placeholder="e.g. A">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="auditDate">
+                </div>
+            </div>
+
+            <form id="auditForm">
+                <div id="audit-questions" class="audit-list">
+                    <!-- Questions injected by JS -->
+                </div>
+
+                <div class="actions">
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                    <button type="submit" class="btn btn-primary">Submit Audit</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="hidden">
+            <div class="glass-card">
+                <h2 style="margin-bottom: 1rem;">Performance Overview</h2>
+                <canvas id="scoreChart" style="max-height: 400px;"></canvas>
+            </div>
+
+            <div class="glass-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2>Recent Audits</h2>
+                    <div style="display:flex; gap:0.5rem;">
+                        <button class="btn btn-secondary" onclick="configureDrive()" style="font-size: 0.9rem;">
+                            <i data-lucide="cloud"></i> Connect Drive
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportToCSV()" style="font-size: 0.9rem;">
+                            <i data-lucide="download"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; color: var(--text-muted);">
+                        <thead>
+                            <tr style="text-align: left; border-bottom: 1px solid var(--border);">
+                                <th style="padding: 1rem;">Date</th>
+                                <th style="padding: 1rem;">Teacher</th>
+                                <th style="padding: 1rem;">Subject</th>
+                                <th style="padding: 1rem;">Score</th>
+                                <th style="padding: 1rem;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        </section>
+
+        <footer style="text-align:center; color:var(--text-muted); margin-top:2rem; font-size:0.8rem;">
+            <p>Skoolee Audit Pro &copy; 2026 | v1.5 (Stable Build)</p>
+        </footer>
+    </div>
+
+    <!-- Detailed View Modal -->
+    <div id="detailModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTeacherName">Teacher Performance Details</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-summary">
+                    <div>
+                        <p style="color:var(--text-muted)">Date: <span id="modalDate" style="color:white"></span></p>
+                        <p style="color:var(--text-muted)">Subject: <span id="modalSubject" style="color:white"></span>
+                        </p>
+                        <h3 style="margin-top:1rem; font-size:2rem;" id="modalScore"></h3>
+                    </div>
+                    <div style="height:150px; display:flex; justify-content:center;">
+                        <canvas id="breakdownChart"></canvas>
+                    </div>
+                </div>
+                <h3 style="margin-bottom:1rem;">Question Breakdown</h3>
+                <div id="modalQuestionsList" style="display:flex; flex-direction:column; gap:0.5rem;">
+                    <!-- Details Injected Here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        lucide.createIcons();
+        document.getElementById('auditDate').valueAsDate = new Date();
+    </script>
+</body>
+
+</html>
